@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <title>Ludoverse — Classic Tabletop Ludo</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+    <link rel="shortcut icon" type="image/png" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
+    <meta name="theme-color" content="#1A110B">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Ludoverse">
+
+    <!-- Non-blocking Luxury Tabletop Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
+
+    <!-- Custom Game Styling (Zero External CSS/JS Blockers) -->
+    <link rel="stylesheet" href="css/style.css?v=classic12">
+</head>
+<body data-theme="classic" data-net-state="online">
+
+    <!-- Ambient Tabletop Parlor Backdrop -->
+    <div class="bg-mesh"></div>
+
+    <!-- Menu & Lobby UI Layer -->
+    <div id="ui-layer" class="ui-layer">
+
+        <!-- Screen 1: Game Modes -->
+        <div id="screen-modes" class="glass-panel">
+            <div class="logo-medallion">
+                <img src="logo.png?v=logo2" alt="Ludoverse Logo">
+            </div>
+            <div class="branding-title">LUDO<span>VERSE</span></div>
+            <div class="branding-sub">CLASSIC TABLETOP EDITION</div>
+
+            <!-- Smart Network Tracker Banner (Visible automatically on slow/offline connections) -->
+            <div id="netStatusBanner" class="net-status-banner hidden" role="status" aria-live="polite">
+                <div class="net-status-left">
+                    <span class="net-status-dot"></span>
+                    <span id="netStatusText">Offline mode active</span>
+                </div>
+                <button type="button" class="net-retry-btn" onclick="recheckNetwork()">Retry</button>
+            </div>
+
+            <!-- Mode 1: Solo Match -->
+            <div class="mode-card" onclick="selectGameMode('VS_BOT')">
+                <div class="mode-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div class="mode-card-body">
+                    <div class="mode-card-title">Solo Match</div>
+                    <div class="mode-card-sub">Play offline against computer opponents</div>
+                </div>
+                <svg class="mode-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <!-- Mode 2: Pass & Play Local -->
+            <div class="mode-card" onclick="selectGameMode('LOCAL')">
+                <div class="mode-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+                <div class="mode-card-body">
+                    <div class="mode-card-title">Pass &amp; Play</div>
+                    <div class="mode-card-sub">Play offline on one shared device</div>
+                </div>
+                <svg class="mode-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <!-- Mode 3: Create Online Room -->
+            <div class="mode-card" data-requires-online="true" onclick="selectGameMode('ONLINE_CREATE')">
+                <div class="mode-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </div>
+                <div class="mode-card-body">
+                    <div class="mode-card-title">Create Online Room</div>
+                    <div class="mode-card-sub" data-online-sub="Host a private multiplayer table">Host a private multiplayer table</div>
+                </div>
+                <svg class="mode-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <!-- Mode 4: Join With Code -->
+            <div class="mode-card" data-requires-online="true" onclick="selectGameMode('ONLINE_JOIN')">
+                <div class="mode-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-1-1l-3 3m5 0l-3-3m-3 3l-4 4a5.5 5.5 0 1 0 2 2l4-4"></path></svg>
+                </div>
+                <div class="mode-card-body">
+                    <div class="mode-card-title">Join with Code</div>
+                    <div class="mode-card-sub" data-online-sub="Enter a room invitation code">Enter a room invitation code</div>
+                </div>
+                <svg class="mode-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </div>
+
+            <div class="menu-footer-actions">
+                <button class="btn-secondary" onclick="openRules()">Rules Guide</button>
+                <button class="btn-secondary" onclick="openSettings()">Settings</button>
+            </div>
+            <button id="installAppBtn" class="btn-secondary hidden" onclick="installLudoverseApp()">Install App</button>
+        </div>
+
+        <!-- Screen: Solo Match Setup -->
+        <div id="screen-vs-bot-setup" class="glass-panel hidden">
+            <div class="branding-title">SOLO <span>MATCH</span></div>
+            <div class="branding-sub">CONFIGURE TABLE</div>
+
+            <div class="field-label">Players</div>
+            <div class="selector-row">
+                <button class="select-pill bot-count-btn" data-count="1" onclick="setBotCount(1)">2 Players</button>
+                <button class="select-pill bot-count-btn" data-count="2" onclick="setBotCount(2)">3 Players</button>
+                <button class="select-pill bot-count-btn active" data-count="3" onclick="setBotCount(3)">4 Players</button>
+            </div>
+
+            <div class="field-label">Difficulty</div>
+            <div class="selector-row">
+                <button class="select-pill bot-diff-btn" data-diff="EASY" onclick="setBotDifficulty('EASY')">Casual</button>
+                <button class="select-pill bot-diff-btn active" data-diff="SMART" onclick="setBotDifficulty('SMART')">Standard</button>
+                <button class="select-pill bot-diff-btn" data-diff="MASTER" onclick="setBotDifficulty('MASTER')">Expert</button>
+            </div>
+
+            <div class="field-label">Rule</div>
+            <div class="selector-row">
+                <button class="select-pill rule-btn active" data-target="4" onclick="setGameRule(4)">Classic (4 Tokens)</button>
+                <button class="select-pill rule-btn" data-target="1" onclick="setGameRule(1)">Quick (1 Token)</button>
+            </div>
+
+            <button class="btn-prime" onclick="startVsBotMatch()">Start Match</button>
+            <button class="btn-secondary" onclick="navBackToModes()">Back</button>
+        </div>
+
+        <!-- Screen: Pass & Play Setup -->
+        <div id="screen-local-setup" class="glass-panel hidden">
+            <div class="branding-title">PASS &amp; <span>PLAY</span></div>
+            <div class="branding-sub">LOCAL TABLE SETUP</div>
+
+            <div class="field-label">Number of Players</div>
+            <div class="selector-row">
+                <button class="select-pill local-count-btn" data-count="2" onclick="setLocalPlayerCount(2)">2 Players</button>
+                <button class="select-pill local-count-btn" data-count="3" onclick="setLocalPlayerCount(3)">3 Players</button>
+                <button class="select-pill local-count-btn active" data-count="4" onclick="setLocalPlayerCount(4)">4 Players</button>
+            </div>
+
+            <div class="field-label">Rule</div>
+            <div class="selector-row">
+                <button class="select-pill rule-btn active" data-target="4" onclick="setGameRule(4)">Classic (4 Tokens)</button>
+                <button class="select-pill rule-btn" data-target="1" onclick="setGameRule(1)">Quick (1 Token)</button>
+            </div>
+
+            <button class="btn-prime" onclick="startLocalMatch()">Start Local Match</button>
+            <button class="btn-secondary" onclick="navBackToModes()">Back</button>
+        </div>
+
+        <!-- Screen 2: Join Code Entry -->
+        <div id="screen-join" class="glass-panel hidden">
+            <div class="branding-title">JOIN <span>ROOM</span></div>
+            <div class="branding-sub">ENTER INVITATION CODE</div>
+
+            <div class="input-group">
+                <input type="text" id="roomCodeInput" placeholder="6-CHARACTER CODE" maxlength="6" autofocus>
+            </div>
+            <div id="joinError" class="inline-error hidden"></div>
+
+            <button class="btn-prime" onclick="confirmJoinCode()">Continue</button>
+            <button class="btn-secondary" onclick="navBackToModes()">Back</button>
+        </div>
+
+        <!-- Screen 3: Clean Player Setup -->
+        <div id="screen-profile" class="glass-panel hidden">
+            <div class="branding-title">PLAYER <span>SETUP</span></div>
+            <div class="branding-sub">NAME &amp; TEAM COLOR</div>
+
+            <div class="field-label">Display Name</div>
+            <div class="input-group">
+                <input type="text" id="userNameInput" placeholder="PLAYER NAME" maxlength="12">
+            </div>
+
+            <div class="field-label">Select Team Color</div>
+            <div class="color-pills">
+                <div class="color-pill active" data-color="RED">
+                    <div class="dot dot-red"></div>
+                    <span>Red</span>
+                </div>
+                <div class="color-pill" data-color="GREEN">
+                    <div class="dot dot-green"></div>
+                    <span>Green</span>
+                </div>
+                <div class="color-pill" data-color="YELLOW">
+                    <div class="dot dot-yellow"></div>
+                    <span>Yellow</span>
+                </div>
+                <div class="color-pill" data-color="BLUE">
+                    <div class="dot dot-blue"></div>
+                    <span>Blue</span>
+                </div>
+            </div>
+
+            <div id="profileError" class="inline-error hidden"></div>
+
+            <button class="btn-prime" onclick="confirmProfile()">Enter Lobby</button>
+            <button class="btn-secondary" onclick="navBackToModes()">Back</button>
+        </div>
+
+        <!-- Screen 4: Multiplayer Lobby -->
+        <div id="screen-lobby" class="glass-panel hidden">
+            <div class="lobby-code-box">
+                <div class="field-label field-label-center">Room Code</div>
+                <div id="lobbyCodeDisplay" class="code-display">------</div>
+                <div class="chip-row">
+                    <button class="chip-btn" onclick="copyRoomCode()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        <span id="copyBtnText">Copy Code</span>
+                    </button>
+                    <button class="chip-btn" onclick="copyShareLink()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                        <span id="shareBtnText">Share Link</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="field-label">Players in Room (2–4)</div>
+            <div id="lobbyList" class="lobby-list"></div>
+
+            <button id="addBotBtn" class="btn-secondary lobby-add-btn" onclick="addBotToLobby()">+ Add Guest Player</button>
+            <button id="launchGameBtn" class="btn-prime" onclick="launchMatch()">Launch Match</button>
+            <button class="btn-secondary" onclick="navBackToModes()">Leave Lobby</button>
+        </div>
+    </div>
+
+    <!-- Active Tabletop Game Stage -->
+    <div id="gameContainer">
+        <div class="game-stage">
+            <div class="board-column">
+                <!-- Top HUD -->
+                <div class="top-hud">
+                    <button class="hud-btn hud-btn-quit" onclick="confirmQuit()">
+                        Quit
+                    </button>
+
+                    <!-- Turn Banner with Circular Countdown -->
+                    <div class="turn-banner">
+                        <div class="timer-circle">
+                            <svg viewBox="0 0 36 36" width="26" height="26">
+                                <circle class="timer-bg" cx="18" cy="18" r="15"></circle>
+                                <circle id="timerBar" class="timer-bar" cx="18" cy="18" r="15" pathLength="100"></circle>
+                            </svg>
+                        </div>
+                        <span id="turn-pill" class="turn-pill-text">...</span>
+                    </div>
+
+                    <div class="hud-actions">
+                        <button class="hud-btn" onclick="openRules()" title="Rules Guide">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            <span>Rules</span>
+                        </button>
+                        <button class="hud-btn" onclick="openSettings()" title="Settings" aria-label="Settings">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- High-DPI Framed Canvas Board -->
+                <div class="board-frame-shell">
+                    <canvas id="ludoCanvas" width="1200" height="1200"></canvas>
+                </div>
+            </div>
+
+            <!-- Desktop Side Console / Mobile Strip + Dice Tray -->
+            <aside class="side-console">
+                <!-- Live Player Roster Cards -->
+                <div id="player-list-ui" class="player-status-panel"></div>
+
+                <!-- Recessed Leather / Felt Dice Tray -->
+                <div class="dice-tray">
+                    <div class="dice-container" id="diceContainer">
+                        <div class="dice-stage">
+                            <div class="dice-floor-shadow"></div>
+                            <div id="diceWrap" class="dice-3d-wrap">
+                                <div id="cubeDice" class="cube-dice">
+                                    <!-- Face 1 -->
+                                    <div class="dice-face face-1">
+                                        <div></div><div></div><div></div>
+                                        <div></div><div class="pip"></div><div></div>
+                                        <div></div><div></div><div></div>
+                                    </div>
+                                    <!-- Face 2 -->
+                                    <div class="dice-face face-2">
+                                        <div class="pip"></div><div></div><div></div>
+                                        <div></div><div></div><div></div>
+                                        <div></div><div></div><div class="pip"></div>
+                                    </div>
+                                    <!-- Face 3 -->
+                                    <div class="dice-face face-3">
+                                        <div class="pip"></div><div></div><div></div>
+                                        <div></div><div class="pip"></div><div></div>
+                                        <div></div><div></div><div class="pip"></div>
+                                    </div>
+                                    <!-- Face 4 -->
+                                    <div class="dice-face face-4">
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                        <div></div><div></div><div></div>
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                    </div>
+                                    <!-- Face 5 -->
+                                    <div class="dice-face face-5">
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                        <div></div><div class="pip"></div><div></div>
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                    </div>
+                                    <!-- Face 6 -->
+                                    <div class="dice-face face-6">
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                        <div class="pip"></div><div></div><div class="pip"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="dicePrompt" class="dice-prompt ready">Roll Dice</div>
+                        <div class="dice-kbd-hint">Press Space to roll</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Modals & Overlays -->
+
+    <!-- Victory Overlay -->
+    <div id="win-overlay" class="modal-overlay">
+        <div class="modal-card">
+            <h1 id="win-status-text" class="branding-title modal-title">MATCH RESULTS</h1>
+            <div id="leaderboard" class="leaderboard-list"></div>
+            <button class="btn-prime" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="branding-title modal-title">SETTINGS</div>
+
+            <!-- Sound Effects Switch & Volume Slider -->
+            <div class="settings-section">
+                <div class="settings-header-row">
+                    <span class="field-label field-label-inline">Sound Effects</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="muteToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <input type="range" id="volSlider" min="0" max="100" class="range-slider">
+            </div>
+
+            <!-- Animation Speed -->
+            <div class="settings-section">
+                <div class="field-label">Movement Speed</div>
+                <div class="selector-row selector-row-flush">
+                    <button class="select-pill speed-btn active" data-speed="normal" onclick="setFastMode(false)">Normal</button>
+                    <button class="select-pill speed-btn" data-speed="fast" onclick="setFastMode(true)">Fast</button>
+                </div>
+            </div>
+
+            <!-- Mobile / Browser Fullscreen Toggle -->
+            <div id="fullscreenSettingRow" class="settings-section">
+                <div class="settings-header-row">
+                    <span class="field-label field-label-inline">Fullscreen</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="fullscreenToggle" onchange="toggleFullscreen(this.checked)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Board Theme Picker -->
+            <div class="settings-section-lg">
+                <div class="field-label">Board Finish</div>
+                <div class="theme-grid">
+                    <button class="select-pill theme-btn active" data-theme="classic" onclick="changeTheme('classic')">Classic Ivory</button>
+                    <button class="select-pill theme-btn" data-theme="royalWood" onclick="changeTheme('royalWood')">Royal Wood</button>
+                    <button class="select-pill theme-btn" data-theme="emeraldParlor" onclick="changeTheme('emeraldParlor')">Emerald</button>
+                </div>
+            </div>
+
+            <button class="btn-prime" onclick="closeSettings()">Save &amp; Close</button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="modal-overlay">
+        <div class="modal-card rules-modal-card">
+            <div class="branding-title modal-title">RULES GUIDE</div>
+
+            <div class="rules-body">
+                <p><strong>Starting:</strong> Roll a <strong>6</strong> to move a token from your yard onto your colored starting square.</p>
+                <p><strong>Bonus Rolls:</strong> Rolling a <strong>6</strong>, capturing an opponent's token, or bringing a token home grants an extra roll.</p>
+                <p><strong>Three Consecutive Sixes:</strong> Rolling three 6s in a row forfeits the current turn.</p>
+                <p><strong>Safe Squares:</strong> Star squares and colored starting squares are safe; tokens on safe squares cannot be captured.</p>
+                <p><strong>Capturing:</strong> Landing on an opponent's token on any regular track square captures it and returns it to their yard.</p>
+                <p><strong>Winning:</strong> The first player to bring all tokens into the central home triangle wins the match.</p>
+            </div>
+
+            <button class="btn-prime" onclick="closeRules()">Close</button>
+        </div>
+    </div>
+
+    <!-- Custom Quit Confirmation Modal -->
+    <div id="quitModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="branding-title modal-title-sm">LEAVE MATCH</div>
+            <p class="modal-desc">Return to the main menu? Current match progress will be lost.</p>
+            <div class="modal-actions">
+                <button class="btn-prime" onclick="closeQuitModal()">Continue Playing</button>
+                <button class="btn-secondary btn-danger-outline" onclick="executeQuit()">Quit to Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sleek Pill Toast Announcer -->
+    <div id="msg-overlay"></div>
+
+    <!-- Modular Game Scripts in exact dependency order (PeerJS loaded on demand for online play) -->
+    <script src="js/audio.js?v=classic12"></script>
+    <script src="js/bot.js?v=classic12"></script>
+    <script src="js/network.js?v=classic12"></script>
+    <script src="js/renderer.js?v=classic12"></script>
+    <script src="js/game.js?v=classic12"></script>
+    <script src="js/app.js?v=classic12"></script>
+</body>
+</html>
