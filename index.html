@@ -22,8 +22,10 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 
     <!-- Custom Game Styling (Zero External CSS/JS Blockers) -->
-    <link rel="stylesheet" href="css/style.css?v=classic12">
-</head>
+    <link rel="stylesheet" href="css/style.css?v=classic13">
+    <script src="js/support-config.js?v=classic12"></script>
+    <script src="js/crash-guard.js?v=classic12"></script>
+  </head>
 <body data-theme="classic" data-net-state="online">
 
     <!-- Ambient Tabletop Parlor Backdrop -->
@@ -101,7 +103,6 @@
                 <button class="btn-secondary" onclick="openRules()">Rules Guide</button>
                 <button class="btn-secondary" onclick="openSettings()">Settings</button>
             </div>
-            <button id="installAppBtn" class="btn-secondary hidden" onclick="installLudoverseApp()">Install App</button>
         </div>
 
         <!-- Screen: Solo Match Setup -->
@@ -424,11 +425,13 @@
     <div id="msg-overlay"></div>
 
     <!-- Modular Game Scripts in exact dependency order (PeerJS loaded on demand for online play) -->
-    <script src="js/audio.js?v=classic12"></script>
-    <script src="js/bot.js?v=classic12"></script>
-    <script src="js/network.js?v=classic12"></script>
-    <script src="js/renderer.js?v=classic12"></script>
-    <script src="js/game.js?v=classic12"></script>
-    <script src="js/app.js?v=classic12"></script>
+    <script src="js/audio.js?v=classic13"></script>
+    <script src="js/bot.js?v=classic13"></script>
+    <script src="js/network.js?v=classic13"></script>
+    <script src="js/renderer.js?v=classic13"></script>
+    <script src="js/game.js?v=classic13"></script>
+    <script src="js/pwa-install.js?v=classic13"></script>
+    <script src="js/app.js?v=classic13"></script>
+    <script src="js/telemetry.js?v=classic13" defer></script>
 </body>
 </html>

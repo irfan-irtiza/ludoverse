@@ -1,6 +1,6 @@
 // Ludoverse Offline-First Service Worker
-const CACHE_NAME = 'ludoverse-v12';
-const FONT_CACHE = 'ludoverse-fonts-v12';
+const CACHE_NAME = 'ludoverse-v13';
+const FONT_CACHE = 'ludoverse-fonts-v13';
 
 const PRECACHE_URLS = [
     './',
@@ -11,13 +11,15 @@ const PRECACHE_URLS = [
     './icons/icon-192.png',
     './icons/icon-512.png',
     './icons/icon-maskable-512.png',
-    './css/style.css?v=classic12',
-    './js/audio.js?v=classic12',
-    './js/bot.js?v=classic12',
-    './js/network.js?v=classic12',
-    './js/renderer.js?v=classic12',
-    './js/game.js?v=classic12',
-    './js/app.js?v=classic12'
+    './css/style.css?v=classic13',
+    './js/audio.js?v=classic13',
+    './js/bot.js?v=classic13',
+    './js/network.js?v=classic13',
+    './js/renderer.js?v=classic13',
+    './js/game.js?v=classic13',
+    './js/pwa-install.js?v=classic13',
+    './js/app.js?v=classic13',
+    './js/telemetry.js?v=classic13'
 ];
 
 self.addEventListener('install', (event) => {

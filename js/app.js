@@ -433,10 +433,11 @@ window.changeTheme = function(themeName, silent = false) {
     if (!silent && window.soundEngine) window.soundEngine.playClick();
 };
 
-// Register Offline PWA Service Worker & Native Install / Fullscreen Helpers
-let deferredInstallPrompt = null;
-
+// Standalone / Fullscreen & Offline PWA Service Worker Helpers
 window.isStandaloneMode = function() {
+    if (window.pwaInstall && typeof window.pwaInstall.isStandalone === 'function') {
+        return window.pwaInstall.isStandalone();
+    }
     return (
         (window.matchMedia && (
             window.matchMedia('(display-mode: standalone)').matches ||
@@ -468,33 +469,6 @@ window.toggleFullscreen = function(forceState) {
     }
     if (window.soundEngine) window.soundEngine.playClick();
 };
-
-window.installLudoverseApp = async function() {
-    if (!deferredInstallPrompt) return;
-    if (window.soundEngine) window.soundEngine.playClick();
-    try {
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-    } catch (e) {}
-    deferredInstallPrompt = null;
-    const btn = document.getElementById('installAppBtn');
-    if (btn) btn.classList.add('hidden');
-};
-
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const btn = document.getElementById('installAppBtn');
-    if (btn && !window.isStandaloneMode()) {
-        btn.classList.remove('hidden');
-    }
-});
-
-window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    const btn = document.getElementById('installAppBtn');
-    if (btn) btn.classList.add('hidden');
-});
 
 function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
@@ -695,11 +669,12 @@ function initializeApp() {
             window.closeSettings();
             window.closeRules();
             window.closeQuitModal();
+            if (window.pwaInstall) window.pwaInstall.closeModals();
             return;
         }
 
         if (e.code === 'Space' && game.gameActive) {
-            const modalOpen = ['settingsModal', 'rulesModal', 'quitModal', 'win-overlay'].some(id => {
+            const modalOpen = ['settingsModal', 'rulesModal', 'quitModal', 'win-overlay', 'pwaWelcomeModal', 'pwaIosGuideModal'].some(id => {
                 const m = document.getElementById(id);
                 return m && m.style.display === 'flex';
             });
